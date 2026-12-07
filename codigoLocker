@@ -1,0 +1,121 @@
+package es.unileon.prg1.locker;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+/**
+ * Represents the text-based user interface for the locker system.
+ */
+public class LockerTextUi {
+
+  /** The locker system to interact with. */
+  private Hub locker;
+  /** The logger for logging messages. */
+  private static final Logger logger = LogManager.getLogger();
+
+  /**
+   * Constructs a new LockerTextUi with the specified locker system.
+   *
+   * @param locker the locker system to interact with
+   */
+  public LockerTextUi(Hub locker) {
+    this.locker = locker;
+  }
+
+  /**
+   * Initializes the text-based user interface.
+   */
+  public void init() {
+    boolean exit = false;
+
+    logger.info("LockerTextUi:init - Aplicacion iniciada");
+    while (!exit) {
+      System.out.println(this.locker);
+      this.showOptions();
+      try {
+        exit = this.action();
+      } catch (LockerException e) {
+        System.out.println(e.getMessage());
+        logger.warn("LockerTextUi:init - " + e.getMessage());
+      }
+    }
+    logger.info("LockerTextUi:init - Aplicacion finalizada");
+  }
+
+  /**
+   * Displays the available options to the user.
+   */
+  private void showOptions() {
+    System.out.println("--------------------");
+    System.out.println("You have the following options available:");
+    System.out.println("1- Deliver package");
+    System.out.println("2- Retrieve package");
+    System.out.println("3- Exit");
+  }
+
+  /**
+   * Handles the user's choice of action.
+   *
+   * @return true if the user wants to exit, false otherwise
+   * @throws LockerException if an error occurs while performing the action
+   */
+  private boolean action() throws LockerException {
+    int option = Keyboard.readInteger();
+
+    // Se repite la lectura hasta obtener una opcion valida
+    while (option != 1 && option != 2 && option != 3) {
+      if (option == Integer.MIN_VALUE) {
+        System.out.println("Please, enter a number");
+      } else {
+        System.out.println("Please, enter a valid option (1/2/3)");
+      }
+      option = Keyboard.readInteger();
+    }
+
+    if (option == 1) {
+      this.deliverPackage();
+    } else if (option == 2) {
+      this.retrievePackage();
+    }
+    return option == 3;
+  }
+
+  /**
+   * Delivers a package to the specified box.
+   *
+   * @throws LockerException if an error occurs while delivering the package
+   */
+  private void deliverPackage() throws LockerException {
+    int boxId;
+    int packageId;
+    int width;
+    int height;
+
+    System.out.println("Enter the box ID where you want to deliver the package:");
+    boxId = Keyboard.readInteger();
+    System.out.println("Enter the package ID:");
+    packageId = Keyboard.readInteger();
+    System.out.println("Enter the package size (width and height):");
+    width = Keyboard.readInteger();
+    height = Keyboard.readInteger();
+
+    if (width <= 0 || height <= 0) {
+      throw new LockerException("The package size must be positive");
+    }
+    this.locker.deliver(new Package(packageId, new Size(width, height)), boxId);
+  }
+
+  /**
+   * Retrieves a package from the specified box.
+   *
+   * @throws LockerException if an error occurs while retrieving the package
+   */
+  private void retrievePackage() throws LockerException {
+    int boxId;
+
+    System.out.println("Enter the box ID from which you want to retrieve the package:");
+    boxId = Keyboard.readInteger();
+    this.locker.retrieve(boxId);
+  }
+
+}
